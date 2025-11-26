@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance Tracker - Advanced</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- AOS Animation -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+:root {
+  --primary:#4EA9FF;
+  --secondary:#F4A261;
+  --success:#2A9D8F;
+  --danger:#E76F51;
+  --bg:#f7f9fc;
+  --text:#111;
+  --card:#fff;
+  --shadow:rgba(17,17,17,0.1);
+  --max-width:1200px;
+}
+
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);transition:background 0.4s,color 0.4s;margin:0;padding:0;}
+h1,h2,h3{margin-bottom:12px;}
+.wrap{max-width:var(--max-width);margin:0 auto;padding:20px;}
+a{text-decoration:none;color:inherit;}
+
+/* Header with animated gradient */
+header{
+  background: linear-gradient(270deg, #4EA9FF, #F4A261, #2A9D8F, #E76F51);
+  background-size: 800% 800%;
+  color:white;
+  padding:60px 20px;
+  text-align:center;
+  border-radius:0 0 50% 50% / 0 0 15% 15%;
+  box-shadow:0 6px 20px var(--shadow);
+  position:relative;
+  overflow:hidden;
+  animation: gradientBG 15s ease infinite;
+}
+@keyframes gradientBG{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+header h1{font-size:3rem;animation:fadeInDown 1s ease forwards;position:relative;z-index:1;}
+header p{opacity:0.9;margin-top:10px;animation:fadeIn 1s ease 0.5s forwards;position:relative;z-index:1;}
+header button{position:absolute;top:20px;right:20px;padding:12px 16px;border:none;border-radius:12px;font-weight:600;cursor:pointer;background:white;color:var(--primary);transition:0.3s;}
+header button:hover{transform:scale(1.1);}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{to{opacity:1;}}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:30px;}
+.card{background:var(--card);border-radius:20px;padding:25px;box-shadow:0 10px 35px var(--shadow);transition:all 0.4s;position:relative;overflow:hidden;cursor:grab;}
+.card:active{cursor:grabbing;}
+.card:hover{transform:translateY(-5px);box-shadow:0 15px 45px var(--shadow);}
+.card::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background: linear-gradient(120deg,rgba(255,255,255,0.1),transparent);pointer-events:none;transform:translateX(-100%);transition:transform 0.6s;}
+.card:hover::after{transform:translateX(100%);}
+.card h3{margin-bottom:15px;}
+.card input, .card select{width:100%;padding:12px;margin-bottom:15px;border-radius:10px;border:1px solid #ccc;font-size:15px;transition:0.3s;}
+.card input:focus, .card select:focus{border-color:var(--primary);outline:none;}
+button{padding:12px 18px;background:var(--primary);color:white;border:none;border-radius:12px;font-weight:600;cursor:pointer;transition:0.3s;}
+button:hover{background:var(--secondary);transform:scale(1.05);}
+
+/* Summary Cards */
+.summary-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:30px;}
+.summary-card{background:var(--card);padding:25px;border-radius:20px;box-shadow:0 10px 30px var(--shadow);text-align:center;transition:0.4s;position:relative;overflow:hidden;cursor:grab;}
+.summary-card:hover{transform:translateY(-5px);box-shadow:0 15px 45px var(--shadow);}
+.summary-card::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(120deg,rgba(255,255,255,0.08),transparent);transform:translateX(-100%);transition:transform 0.6s;}
+.summary-card:hover::after{transform:translateX(100%);}
+.summary-card h3{font-size:1.3rem;margin-bottom:10px;}
+.summary-card p{font-size:1.6rem;font-weight:700;}
+
+/* Chart */
+.chart-container{margin-top:40px;background:var(--card);padding:25px;border-radius:20px;box-shadow:0 10px 30px var(--shadow);transform:translateY(20px);opacity:0;}
+canvas{max-width:100%;}
+
+/* Table */
+table{width:100%;border-collapse:collapse;margin-top:20px;border-radius:12px;overflow:hidden;}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #eee;}
+th{background:var(--primary);color:white;}
+tr:hover{background:rgba(78,169,255,0.05);}
+
+/* Progress Bars */
+.progress-container{margin-top:15px;}
+.progress-bar{height:20px;border-radius:12px;background:var(--bg);overflow:hidden;margin-bottom:10px;}
+.progress-fill{height:100%;width:0%;background:var(--primary);border-radius:12px;text-align:right;color:white;font-size:12px;line-height:20px;padding-right:6px;transition:width 1s ease;}
+
+/* Toast */
+.toast{position:fixed;top:20px;right:20px;background:var(--danger);color:white;padding:15px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity 0.5s;z-index:1000;font-weight:600;}
+
+/* Footer */
+footer{margin-top:40px;text-align:center;padding:20px;color:#555;background:linear-gradient(135deg,#F4A261,#4EA9FF);border-radius:30px;transition:0.4s;}
+
+/* Responsive */
+@media(max-width:768px){.cards,.summary-cards{grid-template-columns:1fr;}}
+</style>
+</head>
+<body data-theme="light">
+
+<header>
+  <h1>💰 Advanced Personal Finance Tracker</h1>
+  <p>Interactive, animated, and responsive!</p>
+  <button onclick="toggleTheme()">Toggle Dark/Light Mode</button>
+</header>
+
+<div class="wrap">
+
+  <!-- Input Cards -->
+  <div class="cards" data-aos="fade-up" id="draggable-cards">
+    <div class="card" data-aos="fade-right">
+      <h3><i class="fa-solid fa-arrow-up"></i> Add Income</h3>
+      <input type="text" id="incomeDesc" placeholder="Description">
+      <input type="number" id="incomeAmount" placeholder="Amount">
+      <button onclick="addIncome()"><i class="fa-solid fa-plus"></i> Add Income</button>
+    </div>
+    <div class="card" data-aos="fade-left">
+      <h3><i class="fa-solid fa-arrow-down"></i> Add Expense</h3>
+      <input type="text" id="expenseDesc" placeholder="Description">
+      <input type="number" id="expenseAmount" placeholder="Amount">
+      <select id="expenseCategory">
+        <option>Food</option>
+        <option>Transport</option>
+        <option>Shopping</option>
+        <option>Bills</option>
+        <option>Others</option>
+      </select>
+      <button onclick="addExpense()"><i class="fa-solid fa-plus"></i> Add Expense</button>
+    </div>
+    <div class="card" data-aos="zoom-in">
+      <h3><i class="fa-solid fa-file-pdf"></i> Export Data</h3>
+      <button onclick="exportPDF()">Download PDF</button>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-cards" data-aos="fade-up">
+    <div class="summary-card"><h3>Total Income</h3><p id="totalIncome">KES 0</p></div>
+    <div class="summary-card"><h3>Total Expenses</h3><p id="totalExpense">KES 0</p></div>
+    <div class="summary-card"><h3>Balance</h3><p id="balance">KES 0</p></div>
+  </div>
+
+  <!-- Category Progress -->
+  <div class="card" data-aos="fade-up" style="margin-top:30px;">
+    <h3>Category Expense Progress</h3>
+    <div class="progress-container" id="categoryProgress"></div>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-container" data-aos="fade-up">
+    <h3>Expenses by Category</h3>
+    <canvas id="expenseChart"></canvas>
+  </div>
+  <div class="chart-container" data-aos="fade-up">
+    <h3>Monthly Income & Expenses</h3>
+    <canvas id="trendChart"></canvas>
+  </div>
+
+  <!-- Transactions Table -->
+  <div class="card" data-aos="fade-up" style="margin-top:20px;">
+    <h3>Transactions</h3>
+    <table id="transactionTable">
+      <thead>
+        <tr><th>Type</th><th>Description</th><th>Category</th><th>Amount</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+<footer>&copy; 2025 Advanced Finance Tracker. All rights reserved.</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+AOS.init({duration:800,once:true,anchorPlacement:'top-bottom'});
+function toggleTheme(){
+  const body=document.body;
+  const theme=body.getAttribute('data-theme')==='light'?'dark':'light';
+  body.setAttribute('data-theme',theme);
+}
+function showToast(message){
+  const toast=document.getElementById('toast');
+  toast.innerHTML=`<i class="fa-solid fa-exclamation-triangle"></i> ${message}`;
+  toast.style.opacity=1;
+  setTimeout(()=>{toast.style.opacity=0;},2500);
+}
+
+// Draggable cards
+const draggables=document.querySelectorAll('#draggable-cards .card');
+draggables.forEach(card=>{
+  card.onmousedown=function(e){
+    let shiftX=e.clientX-card.getBoundingClientRect().left;
+    let shiftY=e.clientY-card.getBoundingClientRect().top;
+    card.style.position='absolute';
+    card.style.zIndex=1000;
+    moveAt(e.pageX,e.pageY);
+    function moveAt(pageX,pageY){
+      card.style.left=pageX-shiftX+'px';
+      card.style.top=pageY-shiftY+'px';
+    }
+    function onMouseMove(event){moveAt(event.pageX,event.pageY);}
+    document.addEventListener('mousemove',onMouseMove);
+    card.onmouseup=function(){
+      document.removeEventListener('mousemove',onMouseMove);
+      card.onmouseup=null;
+    };
+  };
+  card.ondragstart=function(){return false;};
+});
+</script>
+
+<script>
+let incomes=[],expenses=[],expenseChart,trendChart;
+
+function updateSummary(){
+  const totalInc=incomes.reduce((a,b)=>a+b.amount,0);
+  const totalExp=expenses.reduce((a,b)=>a+b.amount,0);
+  document.getElementById('totalIncome').innerText=`KES ${totalInc}`;
+  document.getElementById('totalExpense').innerText=`KES ${totalExp}`;
+  document.getElementById('balance').innerText=`KES ${totalInc-totalExp}`;
+  if(totalExp>totalInc) showToast("Warning: Expenses exceed Income!");
+  updateTable();updateChart();updateTrend();updateProgress();
+}
+
+function addIncome(){
+  const desc=document.getElementById('incomeDesc').value;
+  const amount=parseFloat(document.getElementById('incomeAmount').value);
+  if(desc && !isNaN(amount)){incomes.push({desc,amount,date:new Date()});
+    document.getElementById('incomeDesc').value='';
+    document.getElementById('incomeAmount').value='';
+    updateSummary();
+  }
+}
+
+function addExpense(){
+  const desc=document.getElementById('expenseDesc').value;
+  const amount=parseFloat(document.getElementById('expenseAmount').value);
+  const category=document.getElementById('expenseCategory').value;
+  if(desc && !isNaN(amount)){expenses.push({desc,amount,category,date:new Date()});
+    document.getElementById('expenseDesc').value='';
+    document.getElementById('expenseAmount').value='';
+    updateSummary();
+  }
+}
+
+function updateTable(){
+  const tbody=document.getElementById('transactionTable').querySelector('tbody');
+  tbody.innerHTML='';
+  incomes.forEach(i=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="color:var(--success)">Income</td><td>${i.desc}</td><td>-</td><td>KES ${i.amount}</td>`;tbody.appendChild(tr);});
+  expenses.forEach(e=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="color:var(--danger)">Expense</td><td>${e.desc}</td><td>${e.category}</td><td>KES ${e.amount}</td>`;tbody.appendChild(tr);});
+}
+
+function updateChart(){
+  const ctx=document.getElementById('expenseChart').getContext('2d');
+  const categories=[...new Set(expenses.map(e=>e.category))];
+  const data=categories.map(c=>expenses.filter(e=>e.category===c).reduce((a,b)=>a+b.amount,0));
+  if(expenseChart) expenseChart.destroy();
+  expenseChart=new Chart(ctx,{type:'pie',data:{labels:categories,datasets:[{data:data,backgroundColor:['#4EA9FF','#F4A261','#E76F51','#2A9D8F','#264653']}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+}
+
+function updateTrend(){
+  const ctx=document.getElementById('trendChart').getContext('2d');
+  const months=[...Array(12).keys()].map(m=>new Date(0,m).toLocaleString('default',{month:'short'}));
+  const incomeData=Array(12).fill(0);const expenseData=Array(12).fill(0);
+  incomes.forEach(i=>{incomeData[i.date.getMonth()]+=i.amount;});
+  expenses.forEach(e=>{expenseData[e.date.getMonth()]+=e.amount;});
+  if(trendChart) trendChart.destroy();
+  trendChart=new Chart(ctx,{type:'line',data:{labels:months,datasets:[{label:'Income',data:incomeData,borderColor:'#2A9D8F',backgroundColor:'rgba(42,157,143,0.2)',fill:true,tension:0.3},{label:'Expense',data:expenseData,borderColor:'#E76F51',backgroundColor:'rgba(231,111,81,0.2)',fill:true,tension:0.3}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+}
+
+function updateProgress(){
+  const container=document.getElementById('categoryProgress');container.innerHTML='';
+  const totalExp=expenses.reduce((a,b)=>a+b.amount,0);
+  const categories=[...new Set(expenses.map(e=>e.category))];
+  categories.forEach(c=>{const catTotal=expenses.filter(e=>e.category===c).reduce((a,b)=>a+b.amount,0);
+    const percent=totalExp?Math.round((catTotal/totalExp)*100):0;
+    const div=document.createElement('div');div.innerHTML=`<div>${c} - ${percent}%</div><div class="progress-bar"><div class="progress-fill" style="width:0">${percent}%</div></div>`;
+    container.appendChild(div);
+    setTimeout(()=>{div.querySelector('.progress-fill').style.width=`${percent}%`;},100);
+  });
+}
+
+function exportPDF(){
+  const { jsPDF }=window.jspdf;
+  const doc=new jsPDF();
+  doc.text("Personal Finance Tracker",14,20);
+  const tableData=[...incomes.map(i=>['Income',i.desc,'-',i.amount]),...expenses.map(e=>['Expense',e.desc,e.category,e.amount])];
+  doc.autoTable({head:[['Type','Description','Category','Amount']],body:tableData,startY:30});
+  doc.save("finance_data.pdf");
+}
+
+</script>
+</body>
+</html>
